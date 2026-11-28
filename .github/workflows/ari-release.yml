@@ -1,0 +1,24 @@
+# ARI fork: a tag ari-v<version> builds graphify.ari (the plugin in ari/) and attaches it to the release. The plugin installs Graphify
+# from that same tag's source, so the two always match. Upstream's own tags (v0.9.x, v1.0.0) are left alone.
+name: Release the ARI plugin
+on:
+  push:
+    tags: ["ari-v*"]
+jobs:
+  release:
+    if: github.repository != 'Graphify-Labs/graphify'
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: { repository: ari-labz/A.R.I-Plugins, path: .A.R.I-Plugins }
+      - name: Pack
+        run: |
+          VERSION="${GITHUB_REF_NAME#ari-v}"
+          ARGS=(--id graphify --name Graphify --author first-party --version "$VERSION" --source ari --out graphify.ari
+                --description "Maps a project's code into a graph with Graphify, so Ari can see how the code fits together without reading every file. Local only.")
+          [ -f ari/icon.png ] && ARGS+=(--icon ari/icon.png)
+          python3 .A.R.I-Plugins/tools/pack_ari.py "${ARGS[@]}"
+      - uses: softprops/action-gh-release@v2
+        with: { files: graphify.ari }

@@ -21,6 +21,8 @@ permissions:
 
 jobs:
   publish:
+    # ARI fork: only upstream publishes graphifyy; a release of the ARI plugin must not.
+    if: github.repository == 'Graphify-Labs/graphify'
     name: Build and publish graphifyy
     runs-on: ubuntu-latest
     environment:

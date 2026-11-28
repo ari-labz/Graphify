@@ -6,3 +6,8 @@ This product is licensed under the Apache License, Version 2.0 (see LICENSE).
 Portions of this software were contributed under the MIT License prior to the
 relicensing and remain available under those terms. The original MIT license
 text is retained in LICENSE-MIT.
+
+ARI plugin
+The ari/ folder, the ARI section at the top of README.md and .github/workflows/ari-release.yml
+were added by ari-labz to package this snapshot of Graphify as a plugin for ARI
+(https://github.com/ari-labz/A.R.I). Graphify itself is unchanged.

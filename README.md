@@ -1,3 +1,45 @@
+> **Fork of [Graphify-Labs/graphify](https://github.com/Graphify-Labs/graphify).** All credit for Graphify belongs to Safi Shamsi and the Graphify contributors. This is a snapshot of their code (release 0.9.118) packaged as a plugin for ARI; Graphify itself is unchanged. The upstream documentation is kept below, and their licence and notice in `LICENSE`, `LICENSE-MIT` and `NOTICE`.
+
+# Graphify plugin for ARI
+
+This is a **plugin** for [ARI](https://github.com/ari-labz/A.R.I). A plugin is a folder of C# files that ARI compiles and loads; its tools are in Ari's tool list only while it's switched on. Install it from ARI's Plugins page (Browse), or download `graphify.ari` from the latest release here and drop it onto ARI.
+
+Graphify turns a project's code into a **map**: every class, method and file, and how they connect (calls, references, inheritance), across about 40 languages. With the map, Ari can answer "where is this?", "what uses this?" and "how does A reach B?" in one tool call, instead of listing folders and opening file after file. On a local model, where every token Ari reads costs time, that's the point.
+
+### How it works
+
+- **Setup.** When the plugin is switched on it builds its own Python environment (`venvs/graphify` in ARI's data folder) from the Python ARI already uses, and installs Graphify into it **from this repo's matching release** (tag `ari-v<plugin version>`), so the plugin always runs exactly the code shown here. Nothing is installed by hand, and nothing outside that folder is touched.
+- **The map.** The first time Ari asks about a project, the plugin maps it (`graphify extract --code-only`). The map is kept in ARI's data folder, **never inside the project**, so it doesn't show up in your repo or sync. When a file changes, the next question refreshes the map first; Graphify only re-reads the files that changed.
+- **Local only.** The plugin uses Graphify's code-only path: code is read with tree-sitter on this machine, no model is called and no API key is used (`GRAPHIFY_BACKEND=none`), and Graphify's query log is switched off (`GRAPHIFY_QUERY_LOG_DISABLE=1`). Nothing about your code leaves the machine.
+
+### Tools
+
+| Tool | What Ari uses it for |
+| --- | --- |
+| `code_overview` | The shape of a project: its size and its most connected parts. The first call on unfamiliar code. |
+| `code_explain` | Where a class, method or file is (file and line), and what it uses and is used by. |
+| `code_affected` | Everything that depends on something, before changing it. |
+| `code_path` | The chain of calls and references connecting two parts of the code. |
+| `code_search` | A keyword search over the map's names, with the code around each match. |
+
+Plugin page actions: **Reinstall Graphify** sets its environment up again; **Forget the maps** deletes every saved map (each is rebuilt when next needed).
+
+### What differs from upstream
+
+Graphify's code is unchanged. Added for ARI:
+
+- **`ari/Graphify.cs`** — the plugin: the Python environment, where maps live, building and refreshing them, and running Graphify with the local-only settings.
+- **`ari/GraphifyTools.cs`** — the five tools Ari calls.
+- **`.github/workflows/ari-release.yml`** — a tag `ari-v<version>` builds `graphify.ari` and attaches it to the release. (Upstream's own `v…` tags are theirs; ARI's use the `ari-v` prefix so they never clash.)
+- **`.github/workflows/publish.yml`, `release-graph.yml`** — limited to the upstream repo, so a release here never tries to publish to PyPI.
+- **`NOTICE`** — a paragraph saying what was added here.
+
+### Updating to a newer Graphify
+
+Merge the upstream release tag into the `ari` branch, bump `PluginVersion` in `ari/Graphify.cs`, check the plugin still works, then tag `ari-v<new version>`.
+
+---
+
 <p align="center">
   <a href="https://graphify.com"><img src="https://raw.githubusercontent.com/Graphify-Labs/graphify/v8/docs/graphify-logo.png" width="360" height="189" alt="Graphify"/></a>
 </p>
